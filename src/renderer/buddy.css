@@ -1,0 +1,87 @@
+:root {
+  --teal: #2fb7a6;
+  --teal-dark: #23978a;
+  --cream: #fdf3dc;
+  --ink: #1d2b36;
+  --leaf: #7bd389;
+  --cheek: #ff9f9f;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; height: 100%; overflow: hidden;
+  background: transparent;
+  font: 13px/1.35 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Ubuntu, sans-serif;
+  user-select: none;
+}
+body { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
+
+.buddy { width: 150px; height: 140px; cursor: grab; flex: none; }
+.buddy:active { cursor: grabbing; }
+.buddy svg { width: 100%; height: 100%; overflow: visible; }
+
+.shadow { fill: rgba(0, 0, 0, .16); }
+.body { fill: var(--teal); stroke: var(--teal-dark); stroke-width: 3; }
+.belly { fill: var(--cream); }
+.feet ellipse { fill: var(--teal-dark); }
+.cheek { fill: var(--cheek); opacity: .55; }
+.sprout { fill: var(--leaf); }
+.stem { stroke: var(--leaf); stroke-width: 4; stroke-linecap: round; }
+.eye-white { fill: #fff; }
+.pupil { fill: var(--ink); }
+.shine { fill: #fff; }
+.lid, .happy-eyes { stroke: var(--ink); stroke-width: 5; stroke-linecap: round; fill: none; display: none; }
+.mouth { stroke: var(--ink); stroke-width: 5; stroke-linecap: round; fill: none; display: none; }
+.mouth.open { fill: #7a2f3b; stroke-width: 4; }
+.zzz { display: none; fill: var(--ink); font: bold 16px sans-serif; opacity: .6; }
+
+/* States */
+.idle .smile { display: block; }
+.idle .body-group { animation: bob 3.2s ease-in-out infinite; transform-origin: 80px 140px; }
+.idle .eyes { animation: blink 5s infinite; transform-origin: 80px 72px; }
+
+.hungry .open { display: block; }
+.hungry .body-group { animation: wiggle .5s ease-in-out infinite; transform-origin: 80px 140px; }
+
+.eating .body-group { animation: chomp .28s ease-in-out infinite; transform-origin: 80px 140px; }
+.eating .chomp { display: block; }
+.eating .eye { display: none; }
+.eating .lid { display: block; }
+
+.happy .smile { display: block; }
+.happy .eye { display: none; }
+.happy .happy-eyes { display: block; }
+.happy .body-group { animation: hop .5s ease-out 2; transform-origin: 80px 140px; }
+
+.sleepy .eye { display: none; }
+.sleepy .lid { display: block; }
+.sleepy .smile { display: block; }
+.sleepy .zzz { display: block; animation: float 2.4s ease-in-out infinite; }
+.sleepy .body-group { animation: bob 5s ease-in-out infinite; transform-origin: 80px 140px; }
+
+@keyframes bob { 0%, 100% { transform: translateY(0) scale(1, 1); } 50% { transform: translateY(-3px) scale(1.02, .98); } }
+@keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+@keyframes wiggle { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+@keyframes chomp { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.06, .9); } }
+@keyframes hop { 0% { transform: translateY(0); } 40% { transform: translateY(-14px); } 100% { transform: translateY(0); } }
+@keyframes float { 0%, 100% { transform: translateY(0); opacity: .3; } 50% { transform: translateY(-6px); opacity: .7; } }
+
+/* Speech bubble */
+.bubble {
+  position: relative; margin: 0 8px 8px; padding: 9px 11px; max-width: 224px;
+  background: #fff; color: var(--ink); border-radius: 14px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .18); border: 2px solid var(--teal);
+}
+.bubble::after {
+  content: ""; position: absolute; bottom: -9px; left: 50%; margin-left: -8px;
+  border: 8px solid transparent; border-top-color: var(--teal); border-bottom: 0;
+}
+.bubble p { margin: 0; }
+.bubble a { color: var(--teal-dark); font-weight: 600; cursor: pointer; text-decoration: underline; }
+.chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+.chips:empty { display: none; }
+.chip {
+  border: 0; border-radius: 999px; padding: 4px 10px; cursor: pointer;
+  background: var(--teal); color: #fff; font: 600 12px/1.4 inherit;
+}
+.chip:hover { background: var(--teal-dark); }
+.chip.ghost { background: #eef3f2; color: var(--ink); }

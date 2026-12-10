@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<title>Nibble</title>
+<link rel="stylesheet" href="panel.css">
+</head>
+<body>
+  <header>
+    <img src="icon.svg" alt="" width="34" height="34">
+    <div>
+      <h1>Nibble</h1>
+      <p class="sub" id="plan">Free version · works offline</p>
+    </div>
+  </header>
+
+  <nav role="tablist">
+    <button role="tab" data-tab="home" aria-selected="true">Home</button>
+    <button role="tab" data-tab="clipboard">Clipboard</button>
+    <button role="tab" data-tab="reminders">Reminders</button>
+    <button role="tab" data-tab="pro">Pro</button>
+  </nav>
+
+  <main>
+    <section id="home" class="tab">
+      <div class="stats">
+        <div><strong id="stat-files">0</strong><span>files fixed</span></div>
+        <div><strong id="stat-saved">0 KB</strong><span>space saved</span></div>
+      </div>
+      <h2>How to use me</h2>
+      <ol class="howto">
+        <li>Drag a picture onto Nibble.</li>
+        <li>Pick what you want: JPG, PNG, WebP or smaller.</li>
+        <li>The fixed file appears next to the original.</li>
+      </ol>
+      <p class="note">Your files never leave this computer. No account, no uploads, no internet needed.</p>
+      <p class="note">Tip: drag Nibble anywhere on your screen. Right-click the tray icon to hide or quit.</p>
+    </section>
+
+    <section id="clipboard" class="tab" hidden>
+      <div class="row">
+        <p class="note" id="clip-note"></p>
+        <button class="link" id="clip-clear">Clear</button>
+      </div>
+      <input id="clip-search" type="search" placeholder="Search copied text" aria-label="Search copied text">
+      <ul id="clip-list" class="clips"></ul>
+    </section>
+
+    <section id="reminders" class="tab" hidden>
+      <form id="rem-form">
+        <label class="toggle"><input type="checkbox" name="breakOn"> Stretch break every
+          <input type="number" name="breakMins" min="5" max="240"> minutes</label>
+        <label class="toggle"><input type="checkbox" name="waterOn"> Drink water every
+          <input type="number" name="waterMins" min="5" max="240"> minutes</label>
+        <button type="submit" class="primary">Save reminders</button>
+        <p class="note" id="rem-saved" hidden>Saved.</p>
+      </form>
+      <div class="locked">
+        <strong>Bill and subscription reminders</strong>
+        <p>Never miss a renewal or free-trial charge. Included in Pro.</p>
+      </div>
+    </section>
+
+    <section id="pro" class="tab" hidden>
+      <h2>Nibble Pro</h2>
+      <p class="price"><s>$14.99</s> <strong>$9.99</strong> once. No subscription.</p>
+      <ul class="pro-list">
+        <li>Fix whole folders of pictures at once</li>
+        <li>PDF tools: merge, split, shrink, photos to PDF</li>
+        <li>Copy text out of screenshots, offline</li>
+        <li>Remove photo backgrounds, offline</li>
+        <li>Unlimited clipboard history</li>
+        <li>Bill and subscription reminders</li>
+        <li>Downloads folder auto-clean</li>
+        <li>Extra Nibble outfits; use on 2 computers</li>
+      </ul>
+      <p class="note">Pro launches soon. 14-day refund, no questions asked.</p>
+    </section>
+  </main>
+  <script src="panel.js"></script>
+</body>
+</html>

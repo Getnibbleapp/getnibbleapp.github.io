@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<title>Nibble</title>
+<link rel="stylesheet" href="buddy.css">
+</head>
+<body>
+  <div id="bubble" class="bubble" hidden>
+    <p id="bubble-text"></p>
+    <div id="chips" class="chips"></div>
+  </div>
+
+  <div id="buddy" class="buddy idle" title="Drop a file on me, or click me">
+    <svg viewBox="0 0 160 150" aria-hidden="true">
+      <ellipse class="shadow" cx="80" cy="142" rx="46" ry="6"/>
+      <g class="body-group">
+        <path class="sprout" d="M80 18c-2-10 4-16 12-16-1 9-6 14-12 16zM80 18c1-8-4-13-11-13 0 7 5 12 11 13z"/>
+        <path class="stem" d="M80 30V17"/>
+        <g class="feet">
+          <ellipse cx="56" cy="134" rx="13" ry="7"/>
+          <ellipse cx="104" cy="134" rx="13" ry="7"/>
+        </g>
+        <ellipse class="body" cx="80" cy="86" rx="62" ry="54"/>
+        <ellipse class="belly" cx="80" cy="102" rx="38" ry="30"/>
+        <ellipse class="cheek" cx="40" cy="96" rx="8" ry="5"/>
+        <ellipse class="cheek" cx="120" cy="96" rx="8" ry="5"/>
+        <g class="eyes">
+          <g class="eye"><circle cx="58" cy="72" r="14" class="eye-white"/><circle cx="61" cy="74" r="7.5" class="pupil"/><circle cx="64" cy="70" r="2.6" class="shine"/></g>
+          <g class="eye"><circle cx="102" cy="72" r="14" class="eye-white"/><circle cx="105" cy="74" r="7.5" class="pupil"/><circle cx="108" cy="70" r="2.6" class="shine"/></g>
+          <path class="lid" d="M44 72h28M88 72h28"/>
+          <path class="happy-eyes" d="M47 74q11-12 22 0M91 74q11-12 22 0"/>
+        </g>
+        <path class="mouth smile" d="M68 98q12 11 24 0"/>
+        <ellipse class="mouth open" cx="80" cy="102" rx="15" ry="12"/>
+        <path class="mouth chomp" d="M64 100h32"/>
+      </g>
+      <g class="zzz"><text x="122" y="40">z</text><text x="134" y="26">z</text></g>
+    </svg>
+  </div>
+  <script src="buddy.js"></script>
+</body>
+</html>
