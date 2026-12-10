@@ -128,7 +128,7 @@ const PDF_ACTIONS = {
   topdf: { id: 'topdf', label: 'Make a PDF', hint: 'One page per image', tag: 'PDF' },
   merge: { id: 'merge', label: 'Combine into one PDF', hint: 'In the order you dropped them', tag: 'PDF' },
   split: { id: 'split', label: 'Split into pages', hint: 'One PDF per page, in a new folder', tag: 'PDF' },
-  nobg: { id: 'nobg', label: 'Remove background', hint: 'Keep the subject, transparent PNG', tag: 'PNG' },
+  nobg: { id: 'nobg', label: 'Remove background', hint: 'Cut out the subject', tag: 'PNG' },
   ocr: { id: 'ocr', label: 'Copy text', hint: 'Read the words in the image', tag: 'TEXT' },
 };
 
@@ -231,7 +231,7 @@ async function run(action, files) {
   const ok = results.filter((r) => r.ok);
   if (!ok.length) {
     setState('idle');
-    return show({ eyebrow: 'Could not process', title: 'This file could not be read', body: results[0]?.error || '', ms: 8000 });
+    return show({ eyebrow: 'Could not process', title: 'That didn’t work', body: results[0]?.error || 'This file could not be read.', ms: 8000 });
   }
   setState('happy');
   setTimeout(() => setState('idle'), 1600);

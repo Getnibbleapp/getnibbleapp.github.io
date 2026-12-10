@@ -17,9 +17,17 @@ MODEL_DIR = MODEL_DIR.replace(`app.asar${path.sep}`, `app.asar.unpacked${path.se
 const DEFAULT_MODEL = process.env.NIBBLE_BG_MODEL || 'silueta';
 
 const sessions = {};
+function loadRuntime() {
+  try {
+    return require('onnxruntime-node');
+  } catch {
+    throw new Error('Background removal is not available on this computer yet.');
+  }
+}
+
 async function getSession(name) {
   if (!sessions[name]) {
-    const ort = require('onnxruntime-node');
+    const ort = loadRuntime();
     sessions[name] = ort.InferenceSession.create(path.join(MODEL_DIR, MODELS[name].file), {
       executionProviders: ['cpu'],
       graphOptimizationLevel: 'all',
@@ -29,7 +37,7 @@ async function getSession(name) {
 }
 
 async function removeBackground(file, { model = DEFAULT_MODEL } = {}) {
-  const ort = require('onnxruntime-node');
+  const ort = loadRuntime();
   const cfg = MODELS[model];
   const input = sharp(await loadInput(file)).rotate();
   const { data: rgb, info } = await input.clone().removeAlpha().raw().toBuffer({ resolveWithObject: true });
