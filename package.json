@@ -5,7 +5,7 @@
   "description": "Drop a file, get it fixed. An offline desktop helper.",
   "main": "src/main.js",
   "private": true,
-  "homepage": "https://github.com/jiewei190-arch/nibble",
+  "homepage": "https://github.com/getnibbleapp/getnibbleapp.github.io",
   "author": {
     "name": "Nibble",
     "email": "hello@nibble.invalid"
