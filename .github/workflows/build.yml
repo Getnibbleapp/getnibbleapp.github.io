@@ -85,11 +85,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.version || github.ref_name }}
         run: |
-          ls -la out
+          ls -laR out
+          mapfile -t FILES < <(find out -type f)
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release upload "$TAG" out/* --repo "$GITHUB_REPOSITORY" --clobber
+            gh release upload "$TAG" "${FILES[@]}" --repo "$GITHUB_REPOSITORY" --clobber
             exit 0
           fi
-          gh release create "$TAG" out/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+          gh release create "$TAG" "${FILES[@]}" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --draft --title "Nibble ${TAG#v}" \
             --notes "Nibble ${TAG#v}. Not code-signed yet: see the install steps on getnibbleapp.github.io."
