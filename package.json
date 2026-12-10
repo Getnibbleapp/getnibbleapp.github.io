@@ -5,16 +5,80 @@
   "description": "Drop a file, get it fixed. An offline desktop helper.",
   "main": "src/main.js",
   "private": true,
+  "homepage": "https://github.com/jiewei190-arch/nibble",
+  "author": {
+    "name": "Nibble",
+    "email": "hello@nibble.invalid"
+  },
   "scripts": {
     "start": "electron .",
-    "test": "node --test test/*.test.js"
+    "test": "node --test test/*.test.js",
+    "icons": "node scripts/make-icons.js",
+    "dist": "electron-builder --publish never"
   },
   "license": "UNLICENSED",
   "devDependencies": {
-    "electron": "^45.7.0"
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
   },
   "dependencies": {
     "heic-convert": "^2.1.0",
     "sharp": "^0.35.6"
-  }
+  },
+  "build": {
+    "appId": "app.nibble.desktop",
+    "productName": "Nibble",
+    "copyright": "Copyright \u00a9 2026 Nibble",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "package.json",
+      "!**/node_modules/@img/*musl*/**"
+    ],
+    "asarUnpack": [
+      "**/node_modules/sharp/**/*",
+      "**/node_modules/@img/**/*"
+    ],
+    "artifactName": "Nibble-${version}-${os}-${arch}.${ext}",
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "category": "public.app-category.productivity",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false,
+      "extendInfo": {
+        "LSUIElement": true
+      }
+    },
+    "dmg": {
+      "title": "Nibble ${version}"
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "shortcutName": "Nibble"
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Utility",
+      "synopsis": "Drop a file, get it fixed. Offline.",
+      "maintainer": "Nibble",
+      "syncDesktopName": true
+    }
+  },
+  "desktopName": "nibble.desktop"
 }
