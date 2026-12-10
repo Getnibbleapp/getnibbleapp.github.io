@@ -57,7 +57,7 @@
 
     async function process(file, kind) {
       root.classList.add('is-busy');
-      say('Working on it', 'In this tab, on your computer.');
+      say('Working on it', 'In this tab.');
       try {
         const bmp = await createImageBitmap(file);
         let { width, height } = bmp;
@@ -79,7 +79,7 @@
         const line = diff > 0 ? `${Math.round((diff / file.size) * 100)}% smaller, as ${ext.toUpperCase()}.` : `Saved as ${ext.toUpperCase()}.`;
         say(head, line, [opt(`Save ${name}`, '', { href: lastUrl, download: name }, true), opt('Try another photo', '', () => input.click())]);
       } catch {
-        say('This browser cannot open that one', 'iPhone HEIC photos need the app. Try a JPG, PNG or WebP here.', [opt('Choose another photo', '', () => input.click())]);
+        say('Can’t open that here', 'iPhone photos need the app.', [opt('Choose another photo', '', () => input.click())]);
       } finally {
         root.classList.remove('is-busy');
       }
@@ -87,10 +87,10 @@
 
     function offer(file) {
       if (!file || !file.type.startsWith('image/')) {
-        say('That is not a photo', 'The demo takes photos. The app also takes PDFs.', [opt('Choose a photo', '', () => input.click())]);
+        say('Photos only here', 'The app also takes PDFs.', [opt('Choose a photo', '', () => input.click())]);
         return;
       }
-      say(`${file.name.length > 28 ? `${file.name.slice(0, 26)}…` : file.name}`, `${kb(file.size)}. What should it become?`, [
+      say(`${file.name.length > 28 ? `${file.name.slice(0, 26)}…` : file.name}`, `${kb(file.size)}`, [
         opt('Convert to JPG', 'JPG', () => process(file, 'jpg')),
         opt('Convert to PNG', 'PNG', () => process(file, 'png')),
         opt('Convert to WebP', 'WEBP', () => process(file, 'webp')),

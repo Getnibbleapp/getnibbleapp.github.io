@@ -50,8 +50,10 @@ h1, h2, h3 { font-weight: 500; letter-spacing: var(--tracking-display); color: v
 
 /* ---------- hero ---------- */
 .hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: var(--space-2xl); align-items: center; min-height: calc(100svh - 73px); max-height: 940px; padding-block: var(--space-2xl); }
-.hero h1 { font-size: clamp(3rem, 4.6vw + 0.6rem, 5.25rem); line-height: 1.02; max-width: 13ch; }
+.hero h1 { font-size: clamp(3rem, 4.6vw + 0.6rem, 5.25rem); line-height: 1.02; max-width: 11ch; }
 .hero__lead { margin-top: var(--space-lg); font-size: var(--text-lead); color: var(--color-ink-2); max-width: 30ch; }
+.hero__price { margin-top: var(--space-md); font-size: var(--text-lg); color: var(--color-ink); }
+.hero__price .num { font: 600 var(--text-xl)/1 var(--font-display); color: var(--color-accent); }
 .hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-lg); margin-top: var(--space-xl); }
 
 /* the live disc */
@@ -91,7 +93,7 @@ h1, h2, h3 { font-weight: 500; letter-spacing: var(--tracking-display); color: v
 .tabs [role="tab"]:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 .tabs [role="tab"]:active { transform: translateY(1px); }
 
-.panel { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: var(--space-2xl); align-items: center; min-height: 540px; margin-top: var(--space-lg); }
+.panel { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: var(--space-2xl); align-items: center; min-height: 500px; margin-top: var(--space-lg); }
 .panel__text h3 { font-size: var(--text-3xl); line-height: 1.08; max-width: 14ch; }
 .panel__text p { margin-top: var(--space-md); color: var(--color-ink-2); max-width: 46ch; }
 .panel__shots { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: var(--space-xl); padding: var(--space-2xl) var(--space-xl); border-radius: 28px; background: radial-gradient(90% 80% at 50% 40%, var(--color-paper-3), var(--color-paper) 80%); }

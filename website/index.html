@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Nibble: fix any awkward file without uploading it</title>
-  <meta name="claude:search" content="Landing page for Nibble, a desktop helper app for Mac, Windows and Linux that converts, shrinks and cuts out photos and PDFs offline. Visitors can drop a photo on a live demo disc, compare the free and Pro plans and read install steps. Dark charcoal and champagne gold, with a serif headline.">
+  <title>Nibble: fix any file, nothing uploaded</title>
+  <meta name="claude:search" content="Landing page for Nibble, a desktop helper app for Mac, Windows and Linux that converts, shrinks and cuts out photos and PDFs offline. Visitors see the price up front, drop a photo on a live demo disc, compare the free and Pro plans and read install steps. Dark charcoal and champagne gold, with a serif headline.">
   <meta name="description" content="Nibble is a small desktop helper for Mac, Windows and Linux. Drop a photo or PDF on it to convert, shrink, cut out or combine it, offline.">
   <link rel="icon" href="img/icon.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/erode-500.woff2" as="font" type="font/woff2" crossorigin>
@@ -56,8 +56,9 @@
 
   <section class="hero container" aria-labelledby="hero-title">
     <div class="hero__copy">
-      <h1 id="hero-title">Fix any awkward file without uploading it</h1>
-      <p class="hero__lead">Drop a photo or PDF on Nibble and choose what it becomes.</p>
+      <h1 id="hero-title">Fix any file. Nothing uploaded.</h1>
+      <p class="hero__lead">Convert, shrink and cut out photos and PDFs, offline.</p>
+      <p class="hero__price"><span class="num">Free</span>, or Pro for <span class="num">$9.99</span> once.</p>
       <div class="hero__actions">
         <a class="btn" href="https://github.com/jiewei190-arch/nibble/releases/latest" data-os-download>Download for Mac</a>
         <a class="link" href="#download">Windows and Linux</a>
@@ -68,7 +69,7 @@
       <div class="try__stage">
         <div class="try__card" data-try-card aria-live="polite">
           <p class="try__title" data-try-title>Drop a photo on the disc</p>
-          <p class="try__body" data-try-body>It is converted right here, in this tab, exactly as the app does it on your desktop.</p>
+          <p class="try__body" data-try-body>Try it right here, in this tab.</p>
           <div class="try__actions" data-try-actions></div>
         </div>
         <label class="try__disc" data-try-disc>
@@ -79,13 +80,43 @@
         </label>
         <span class="try__shadow" aria-hidden="true"></span>
       </div>
-      <p class="try__note">Try it here. Your photo never leaves this browser tab.</p>
+      <p class="try__note">Your photo never leaves this tab.</p>
+    </div>
+  </section>
+
+  <section class="pricing" id="pricing" aria-labelledby="pricing-title">
+    <div class="container">
+      <h2 id="pricing-title" class="section-title">Pay once. Keep it.</h2>
+      <div class="plans">
+        <article class="plan">
+          <h3>Free</h3>
+          <p class="plan__price"><span class="num">$0</span></p>
+          <ul>
+            <li>Convert and shrink, one at a time</li>
+            <li>Clipboard history</li>
+            <li>Break reminders</li>
+          </ul>
+          <a class="btn btn--quiet" href="#download">Download free</a>
+        </article>
+        <article class="plan plan--pro">
+          <h3>Pro</h3>
+          <p class="plan__price"><span class="num">$9.99</span> <span class="plan__once">once, no subscription</span></p>
+          <ul>
+            <li>Whole batches at once</li>
+            <li>Remove background</li>
+            <li>Copy text</li>
+            <li>PDF tools</li>
+          </ul>
+          <a class="btn btn--gold" aria-disabled="true" href="#pricing" data-buy>Pro opens at launch</a>
+          <p class="plan__note">14-day refund.</p>
+        </article>
+      </div>
     </div>
   </section>
 
   <section class="jobs" id="jobs" aria-labelledby="jobs-title">
     <div class="container">
-      <h2 id="jobs-title" class="section-title">One drop, then the job you meant</h2>
+      <h2 id="jobs-title" class="section-title">Drop it. Pick the job.</h2>
       <div class="switch" data-switch>
         <div class="tabs" role="tablist" aria-label="What Nibble does">
           <button role="tab" id="t-convert" aria-controls="p-convert" aria-selected="true">Convert and shrink</button>
@@ -96,8 +127,8 @@
 
         <section class="panel" role="tabpanel" id="p-convert" aria-labelledby="t-convert">
           <div class="panel__text">
-            <h3>iPhone photos into JPG, PNG or WebP</h3>
-            <p>A 701 KB holiday photo came back at 199 KB in our test, saved beside the original. The original is never touched.</p>
+            <h3>JPG, PNG, WebP, smaller</h3>
+            <p>iPhone photos too. 701 KB in, 199 KB out.</p>
           </div>
           <div class="panel__shots">
             <img src="img/card-image.png" width="262" height="481" alt="Nibble's card offering Convert to JPG, PNG or WebP, Reduce file size, Remove background, Copy text and Make a PDF" loading="lazy">
@@ -107,8 +138,8 @@
 
         <section class="panel" role="tabpanel" id="p-cutout" aria-labelledby="t-cutout" hidden>
           <div class="panel__text">
-            <h3>The subject stays, the backdrop goes</h3>
-            <p>About a second a photo, on your own processor. You get a transparent PNG next to the original. Pro.</p>
+            <h3>Background gone in a second</h3>
+            <p>A transparent PNG, next to the original. Pro.</p>
           </div>
           <div class="panel__pair">
             <figure>
@@ -124,8 +155,8 @@
 
         <section class="panel" role="tabpanel" id="p-text" aria-labelledby="t-text" hidden>
           <div class="panel__text">
-            <h3>Words out of a screenshot, onto your clipboard</h3>
-            <p>Wi-Fi passwords, order numbers, a line from a scanned letter. Read offline, ready to paste. Pro.</p>
+            <h3>Text from any screenshot</h3>
+            <p>Copied, ready to paste. Pro.</p>
           </div>
           <div class="panel__shots">
             <img src="img/card-text.png" width="262" height="146" alt="Nibble's card: Copied 6 words, showing the text Wifi password maple-river-42 and Order total $57.20" loading="lazy">
@@ -134,8 +165,8 @@
 
         <section class="panel" role="tabpanel" id="p-pdf" aria-labelledby="t-pdf" hidden>
           <div class="panel__text">
-            <h3>Make, combine and split PDFs</h3>
-            <p>Turn photos of a form into one PDF, merge two invoices in the order you dropped them, or split a file into pages. Pro.</p>
+            <h3>Make, combine, split PDFs</h3>
+            <p>Photos into one PDF, or a PDF into pages. Pro.</p>
           </div>
           <div class="panel__shots">
             <img src="img/card-pdfs.png" width="262" height="189" alt="Nibble's card for two PDFs, offering Combine into one PDF" loading="lazy">
@@ -146,50 +177,19 @@
   </section>
 
   <section class="private container" aria-labelledby="private-title">
-    <h2 id="private-title" class="private__title">Your files stay on your computer. All of them.</h2>
+    <h2 id="private-title" class="private__title">Your files never leave your computer.</h2>
     <dl class="private__facts">
-      <div data-reveal><dt>No upload</dt><dd>Every job runs on your own machine. Switch off Wi-Fi and Nibble still works.</dd></div>
-      <div data-reveal><dt>No account</dt><dd>Open it and drop a file. There is nothing to sign up for.</dd></div>
-      <div data-reveal><dt>Code you can read</dt><dd>The source is public, so anyone can check. <a href="https://github.com/jiewei190-arch/nibble">See it on GitHub</a></dd></div>
+      <div data-reveal><dt>No upload</dt><dd>Works with Wi-Fi off.</dd></div>
+      <div data-reveal><dt>No account</dt><dd>Open it and drop a file.</dd></div>
+      <div data-reveal><dt>Open code</dt><dd><a href="https://github.com/jiewei190-arch/nibble">Check it on GitHub</a></dd></div>
     </dl>
   </section>
 
-  <section class="pricing" id="pricing" aria-labelledby="pricing-title">
-    <div class="container">
-      <h2 id="pricing-title" class="section-title">Free to keep. Pro once, not monthly.</h2>
-      <div class="plans">
-        <article class="plan">
-          <h3>Free</h3>
-          <p class="plan__price"><span class="num">$0</span></p>
-          <ul>
-            <li>Convert and shrink photos, one at a time</li>
-            <li>iPhone HEIC photos</li>
-            <li>Clipboard history, last 20 items</li>
-            <li>Stretch and water reminders</li>
-          </ul>
-          <a class="btn btn--quiet" href="#download">Download free</a>
-        </article>
-        <article class="plan plan--pro">
-          <h3>Pro</h3>
-          <p class="plan__price"><span class="num">$9.99</span> <span class="plan__once">one payment, launch price</span></p>
-          <ul>
-            <li>Everything in Free, for whole batches</li>
-            <li>Remove background</li>
-            <li>Copy text from screenshots</li>
-            <li>Make, combine and split PDFs</li>
-            <li>Clipboard history, 500 items</li>
-          </ul>
-          <a class="btn btn--gold" aria-disabled="true" href="#pricing" data-buy>Pro opens at launch</a>
-          <p class="plan__note">14-day refund, no questions.</p>
-        </article>
-      </div>
-    </div>
-  </section>
 
   <section class="install container" id="install" aria-labelledby="install-title">
     <div class="install__head">
-      <h2 id="install-title" class="section-title">Opening Nibble the first time</h2>
-      <p>Nibble is not signed by Apple or Microsoft yet, so your computer asks once whether you trust it.</p>
+      <h2 id="install-title" class="section-title">First launch</h2>
+      <p>Your computer asks once if you trust Nibble.</p>
     </div>
     <div class="switch install__switch" data-switch>
       <div class="tabs" role="tablist" aria-label="Your computer">
@@ -199,23 +199,23 @@
       </div>
       <section role="tabpanel" id="p-mac" aria-labelledby="t-mac">
         <ol class="steps">
-          <li>Open the download and drag Nibble into Applications.</li>
-          <li>Open Nibble. When the Mac says it cannot check it, click Done.</li>
-          <li>Go to System Settings, then Privacy and Security, and click Open Anyway beside Nibble.</li>
+          <li>Drag Nibble into Applications and open it.</li>
+          <li>At the warning, click Done.</li>
+          <li>System Settings, Privacy and Security, Open Anyway.</li>
         </ol>
       </section>
       <section role="tabpanel" id="p-win" aria-labelledby="t-win" hidden>
         <ol class="steps">
-          <li>Run the installer you downloaded.</li>
-          <li>If a blue Windows protected your PC box appears, click More info.</li>
-          <li>Click Run anyway. Nibble opens in the corner of your screen.</li>
+          <li>Run the installer.</li>
+          <li>On the blue box, click More info.</li>
+          <li>Click Run anyway.</li>
         </ol>
       </section>
       <section role="tabpanel" id="p-linux" aria-labelledby="t-linux" hidden>
         <ol class="steps">
-          <li>Download the AppImage, or the .deb for Ubuntu and Debian.</li>
-          <li>For the AppImage, right-click it, open Properties and allow it to run as a program.</li>
-          <li>Double-click to open. The .deb installs from your software centre.</li>
+          <li>Get the AppImage or the .deb.</li>
+          <li>AppImage: allow it to run in Properties.</li>
+          <li>Double-click to open.</li>
         </ol>
       </section>
     </div>
@@ -224,14 +224,14 @@
   <section class="final" id="download" aria-labelledby="final-title">
     <div class="container final__row">
       <div class="final__copy">
-        <h2 id="final-title" class="section-title">Put Nibble in the corner of your screen</h2>
+        <h2 id="final-title" class="section-title">Get Nibble</h2>
         <ul class="downloads">
           <li><a class="btn" href="https://github.com/jiewei190-arch/nibble/releases/latest">Mac with Apple silicon</a></li>
           <li><a class="btn btn--quiet" href="https://github.com/jiewei190-arch/nibble/releases/latest">Mac with Intel</a></li>
           <li><a class="btn btn--quiet" href="https://github.com/jiewei190-arch/nibble/releases/latest">Windows 10 and 11</a></li>
           <li><a class="btn btn--quiet" href="https://github.com/jiewei190-arch/nibble/releases/latest">Linux</a></li>
         </ul>
-        <p class="final__small">Remove background needs a Mac with Apple silicon, or Windows or Linux.</p>
+        <p class="final__small">Remove background is not on Intel Macs yet.</p>
       </div>
       <svg class="final__disc" viewBox="0 0 64 64" aria-hidden="true"><use href="#disc"/><circle cx="30" cy="34" r="4.2" fill="url(#disc-gold)"/></svg>
     </div>
