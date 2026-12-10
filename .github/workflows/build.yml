@@ -13,14 +13,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: mac-arm64
+          # One Mac job builds both: Apple silicon runners are scarce, so two Mac
+          # jobs often leave one waiting until GitHub cancels it.
+          - name: mac
             os: macos-latest
             npm_flags: ""
             args: --mac --arm64
-          - name: mac-x64
-            os: macos-latest
-            npm_flags: --os=darwin --cpu=x64
-            args: --mac --x64
           - name: windows-x64
             os: windows-latest
             npm_flags: ""
@@ -37,6 +35,13 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - name: Build Intel Mac installer first
+        if: runner.os == 'macOS'
+        run: |
+          npm ci --os=darwin --cpu=x64
+          npx electron-builder --mac --x64 --publish never
+          mkdir -p out-intel && mv dist/*.dmg out-intel/
+          rm -rf dist
       - name: Install dependencies
         run: npm ci ${{ matrix.npm_flags }}
       - name: Run tests
@@ -52,6 +57,7 @@ jobs:
           name: nibble-${{ matrix.name }}
           path: |
             dist/*.dmg
+            out-intel/*.dmg
             dist/*.exe
             dist/*.AppImage
             dist/*.deb
