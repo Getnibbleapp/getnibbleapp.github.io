@@ -24,6 +24,7 @@
   "dependencies": {
     "@tesseract.js-data/eng": "^1.0.0",
     "heic-convert": "^2.1.0",
+    "onnxruntime-node": "^1.31.1",
     "pdf-lib": "^1.17.1",
     "sharp": "^0.35.6",
     "tesseract.js": "^7.0.0"
@@ -40,14 +41,19 @@
       "src/**/*",
       "package.json",
       "!**/node_modules/@img/*musl*/**",
-      "!**/node_modules/@tesseract.js-data/eng/4.0.0/**"
+      "!**/node_modules/@tesseract.js-data/eng/4.0.0/**",
+      "models/**",
+      "!**/node_modules/onnxruntime-node/bin/napi-v6/linux/x64/libonnxruntime_providers_cuda.so",
+      "!**/node_modules/onnxruntime-node/bin/napi-v6/linux/x64/libonnxruntime_providers_tensorrt.so"
     ],
     "asarUnpack": [
       "**/node_modules/sharp/**/*",
       "**/node_modules/@img/**/*",
       "**/node_modules/tesseract.js/**/*",
       "**/node_modules/tesseract.js-core/**/*",
-      "**/node_modules/@tesseract.js-data/**/*"
+      "**/node_modules/@tesseract.js-data/**/*",
+      "models/**",
+      "**/node_modules/onnxruntime-node/**/*"
     ],
     "artifactName": "Nibble-${version}-${os}-${arch}.${ext}",
     "mac": {
@@ -60,7 +66,11 @@
       "gatekeeperAssess": false,
       "extendInfo": {
         "LSUIElement": true
-      }
+      },
+      "files": [
+        "!**/node_modules/onnxruntime-node/bin/napi-v6/linux/**",
+        "!**/node_modules/onnxruntime-node/bin/napi-v6/win32/**"
+      ]
     },
     "dmg": {
       "title": "Nibble ${version}"
@@ -68,6 +78,10 @@
     "win": {
       "target": [
         "nsis"
+      ],
+      "files": [
+        "!**/node_modules/onnxruntime-node/bin/napi-v6/linux/**",
+        "!**/node_modules/onnxruntime-node/bin/napi-v6/darwin/**"
       ]
     },
     "nsis": {
@@ -84,7 +98,11 @@
       "category": "Utility",
       "synopsis": "Drop a file, get it fixed. Offline.",
       "maintainer": "Nibble",
-      "syncDesktopName": true
+      "syncDesktopName": true,
+      "files": [
+        "!**/node_modules/onnxruntime-node/bin/napi-v6/darwin/**",
+        "!**/node_modules/onnxruntime-node/bin/napi-v6/win32/**"
+      ]
     }
   },
   "desktopName": "nibble.desktop"

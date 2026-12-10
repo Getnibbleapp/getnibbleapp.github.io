@@ -7,6 +7,7 @@ const { Store } = require('./lib/store');
 const images = require('./lib/images');
 const pdfs = require('./lib/pdfs');
 const ocr = require('./lib/ocr');
+const background = require('./lib/background');
 
 const FREE_CLIPBOARD_LIMIT = 20;
 const PRO_CLIPBOARD_LIMIT = 500;
@@ -129,7 +130,7 @@ function recordFix(bytesSaved = 0) {
 
 // ---------- File tools ----------
 // Free: convert or shrink one image at a time. Pro: whole batches, plus PDFs.
-const PRO_ACTIONS = new Set(['topdf', 'merge', 'split', 'ocr']);
+const PRO_ACTIONS = new Set(['topdf', 'merge', 'split', 'ocr', 'nobg']);
 
 ipcMain.handle('buddy:drop', (_e, paths) => {
   const imgs = paths.filter(images.isImage);
@@ -143,6 +144,10 @@ ipcMain.handle('buddy:drop', (_e, paths) => {
 });
 
 async function runAction(action, files) {
+  if (action === 'nobg') {
+    const r = await background.removeBackground(files[0]);
+    return [{ ok: true, ...r }];
+  }
   if (action === 'ocr') {
     const text = await ocr.readText(files[0]);
     if (text) { lastClip = text; clipboard.writeText(text); }
@@ -267,7 +272,7 @@ app.whenReady().then(async () => {
 });
 
 app.on('second-instance', () => togglePanel());
-app.on('before-quit', () => { if (store) store.flush(); ocr.shutdown(); });
+app.on('before-quit', () => { if (store) store.flush(); ocr.shutdown(); background.shutdown(); });
 app.on('window-all-closed', (e) => e.preventDefault());
 
 module.exports = { publicState };

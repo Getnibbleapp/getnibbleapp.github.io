@@ -128,6 +128,7 @@ const PDF_ACTIONS = {
   topdf: { id: 'topdf', label: 'Make a PDF', hint: 'One page per image', tag: 'PDF' },
   merge: { id: 'merge', label: 'Combine into one PDF', hint: 'In the order you dropped them', tag: 'PDF' },
   split: { id: 'split', label: 'Split into pages', hint: 'One PDF per page, in a new folder', tag: 'PDF' },
+  nobg: { id: 'nobg', label: 'Remove background', hint: 'Keep the subject, transparent PNG', tag: 'PNG' },
   ocr: { id: 'ocr', label: 'Copy text', hint: 'Read the words in the image', tag: 'TEXT' },
 };
 
@@ -138,7 +139,7 @@ function upsell() {
   show({
     eyebrow: 'Nibble Pro',
     title: 'This is a Pro feature',
-    body: 'PDF tools, text from screenshots and whole folders at once. One payment, no subscription.',
+    body: 'Background removal, PDF tools, text from screenshots and whole folders at once. One payment, no subscription.',
     ms: 0,
     actions: [
       { label: 'See Nibble Pro', kind: 'primary', onClick: () => { hide(); window.nibble.openPanel('pro'); } },
@@ -189,6 +190,7 @@ function offer(info) {
     ms: 0,
     actions: [
       ...ACTIONS.map((a) => ({ ...a, onClick: () => run(a.id, one) })),
+      proAction(PDF_ACTIONS.nobg, info.images.slice(0, 1)),
       proAction(PDF_ACTIONS.ocr, info.images.slice(0, 1)),
       proAction(PDF_ACTIONS.topdf, info.images),
     ],
@@ -197,6 +199,7 @@ function offer(info) {
 
 function resultText(action, ok) {
   const r = ok[0];
+  if (action === 'nobg') return { title: 'Background removed', body: 'Saved as a transparent PNG next to the original.' };
   if (action === 'ocr') {
     if (!r.text) return { title: 'No text found', body: 'Try a sharper or larger image.' };
     const preview = r.text.length > 140 ? `${r.text.slice(0, 140)}…` : r.text;
