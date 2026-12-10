@@ -14,11 +14,11 @@ jobs:
       matrix:
         include:
           - name: mac-arm64
-            os: macos-latest
+            os: macos-14
             npm_flags: ""
             args: --mac --arm64
           - name: mac-x64
-            os: macos-latest
+            os: macos-14
             npm_flags: --os=darwin --cpu=x64
             args: --mac --x64
           - name: windows-x64
