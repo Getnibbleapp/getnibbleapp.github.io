@@ -8,7 +8,7 @@
   });
   // ---------- Pro checkout (Polar) ----------
   // Paste the Polar checkout link here once the product exists; it opens as an overlay.
-  const CHECKOUT_URL = '';
+  const CHECKOUT_URL = 'https://buy.polar.sh/polar_cl_f0L3llI4HmCIHHoVemiQFLmx1Yi8MLAKeqkjx0g1lgx';
   const buy = document.querySelectorAll('[data-buy]');
   if (CHECKOUT_URL) {
     buy.forEach((a) => {
