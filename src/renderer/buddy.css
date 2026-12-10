@@ -74,6 +74,7 @@ body { display: flex; flex-direction: column; justify-content: flex-end; align-i
 .card-title { margin: 0; font-size: 14px; font-weight: 600; letter-spacing: -.01em; }
 .card-body { margin: 6px 0 0; color: var(--muted); font-size: 12.5px; }
 .card-body:empty { display: none; }
+.card-body { white-space: pre-line; max-height: 96px; overflow: hidden; }
 .close {
   border: 0; background: transparent; width: 24px; height: 24px; border-radius: 7px;
   display: grid; place-items: center; cursor: pointer; color: var(--muted); flex: none;

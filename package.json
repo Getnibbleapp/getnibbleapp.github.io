@@ -22,14 +22,16 @@
     "electron-builder": "^26.18.0"
   },
   "dependencies": {
+    "@tesseract.js-data/eng": "^1.0.0",
     "heic-convert": "^2.1.0",
     "pdf-lib": "^1.17.1",
-    "sharp": "^0.35.6"
+    "sharp": "^0.35.6",
+    "tesseract.js": "^7.0.0"
   },
   "build": {
     "appId": "app.nibble.desktop",
     "productName": "Nibble",
-    "copyright": "Copyright © 2026 Nibble",
+    "copyright": "Copyright \u00a9 2026 Nibble",
     "directories": {
       "output": "dist",
       "buildResources": "build"
@@ -37,11 +39,15 @@
     "files": [
       "src/**/*",
       "package.json",
-      "!**/node_modules/@img/*musl*/**"
+      "!**/node_modules/@img/*musl*/**",
+      "!**/node_modules/@tesseract.js-data/eng/4.0.0/**"
     ],
     "asarUnpack": [
       "**/node_modules/sharp/**/*",
-      "**/node_modules/@img/**/*"
+      "**/node_modules/@img/**/*",
+      "**/node_modules/tesseract.js/**/*",
+      "**/node_modules/tesseract.js-core/**/*",
+      "**/node_modules/@tesseract.js-data/**/*"
     ],
     "artifactName": "Nibble-${version}-${os}-${arch}.${ext}",
     "mac": {

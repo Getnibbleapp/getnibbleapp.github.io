@@ -5,7 +5,7 @@ const path = require('path');
 const sharp = require('sharp');
 const images = require('../src/lib/images');
 
-const tmp = path.join(__dirname, 'tmp');
+const tmp = path.join(__dirname, 'tmp', 'img');
 
 test.before(async () => {
   fs.rmSync(tmp, { recursive: true, force: true });

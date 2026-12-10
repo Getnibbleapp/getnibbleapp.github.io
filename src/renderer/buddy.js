@@ -128,6 +128,7 @@ const PDF_ACTIONS = {
   topdf: { id: 'topdf', label: 'Make a PDF', hint: 'One page per image', tag: 'PDF' },
   merge: { id: 'merge', label: 'Combine into one PDF', hint: 'In the order you dropped them', tag: 'PDF' },
   split: { id: 'split', label: 'Split into pages', hint: 'One PDF per page, in a new folder', tag: 'PDF' },
+  ocr: { id: 'ocr', label: 'Copy text', hint: 'Read the words in the image', tag: 'TEXT' },
 };
 
 function plural(n, word) { return `${n} ${word}${n === 1 ? '' : 's'}`; }
@@ -136,8 +137,8 @@ function upsell() {
   setState('idle');
   show({
     eyebrow: 'Nibble Pro',
-    title: 'PDF tools are part of Pro',
-    body: 'Combine, split and create PDFs, and process whole folders at once. One payment, no subscription.',
+    title: 'This is a Pro feature',
+    body: 'PDF tools, text from screenshots and whole folders at once. One payment, no subscription.',
     ms: 0,
     actions: [
       { label: 'See Nibble Pro', kind: 'primary', onClick: () => { hide(); window.nibble.openPanel('pro'); } },
@@ -188,6 +189,7 @@ function offer(info) {
     ms: 0,
     actions: [
       ...ACTIONS.map((a) => ({ ...a, onClick: () => run(a.id, one) })),
+      proAction(PDF_ACTIONS.ocr, info.images.slice(0, 1)),
       proAction(PDF_ACTIONS.topdf, info.images),
     ],
   });
@@ -195,6 +197,11 @@ function offer(info) {
 
 function resultText(action, ok) {
   const r = ok[0];
+  if (action === 'ocr') {
+    if (!r.text) return { title: 'No text found', body: 'Try a sharper or larger image.' };
+    const preview = r.text.length > 140 ? `${r.text.slice(0, 140)}…` : r.text;
+    return { title: `Copied ${r.text.split(/\s+/).length} words`, body: preview, copied: true };
+  }
   if (action === 'topdf') return { title: `PDF created · ${plural(r.count, 'page')}`, body: 'Saved beside your images.' };
   if (action === 'merge') return { title: `Combined ${plural(r.count, 'PDF')}`, body: 'Saved as Combined.pdf beside the originals.' };
   if (action === 'split') return { title: `Split into ${plural(r.count, 'page')}`, body: 'Saved in a new folder beside the original.' };
@@ -225,14 +232,18 @@ async function run(action, files) {
   }
   setState('happy');
   setTimeout(() => setState('idle'), 1600);
+  const text = resultText(action, ok);
   show({
-    eyebrow: 'Done',
-    ...resultText(action, ok),
+    eyebrow: text.copied ? 'Copied to clipboard' : 'Done',
+    title: text.title,
+    body: text.body,
     ms: 0,
-    actions: [
-      { label: 'Show in folder', kind: 'primary', onClick: () => { window.nibble.showInFolder(ok[0].out); hide(); } },
-      { label: 'Dismiss', kind: 'subtle', onClick: hide },
-    ],
+    actions: action === 'ocr'
+      ? [{ label: 'Done', kind: 'primary', onClick: hide }]
+      : [
+        { label: 'Show in folder', kind: 'primary', onClick: () => { window.nibble.showInFolder(ok[0].out); hide(); } },
+        { label: 'Dismiss', kind: 'subtle', onClick: hide },
+      ],
   });
 }
 
