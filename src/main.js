@@ -1,6 +1,6 @@
 // Nibble main process: the desktop buddy window, the panel window,
 // file tools, clipboard history and reminders.
-const { app, BrowserWindow, ipcMain, clipboard, Notification, Tray, Menu, nativeImage, screen, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, clipboard, Notification, Tray, Menu, nativeImage, nativeTheme, screen, shell } = require('electron');
 const path = require('path');
 const sharp = require('sharp');
 const { Store } = require('./lib/store');
@@ -8,7 +8,9 @@ const images = require('./lib/images');
 
 const FREE_CLIPBOARD_LIMIT = 20;
 const PRO_CLIPBOARD_LIMIT = 500;
-const BUDDY_SIZE = { width: 250, height: 320 };
+const BUDDY_WIDTH = 270;
+const BUDDY_MIN_HEIGHT = 136;
+const BUDDY_MAX_HEIGHT = 520;
 
 let store, buddy, panel, tray;
 
@@ -25,27 +27,47 @@ const webPreferences = {
   sandbox: false,
 };
 
+// The buddy window hugs its content: just the disc when idle, taller when
+// the card is showing, so it never blocks clicks on the desktop behind it.
+// Its position is remembered by its bottom edge, which stays put as it grows.
+function clampToScreen(x, bottom, height) {
+  const area = screen.getDisplayNearestPoint({ x, y: bottom }).workArea;
+  const cx = Math.min(Math.max(x, area.x), area.x + area.width - BUDDY_WIDTH);
+  const cb = Math.min(Math.max(bottom, area.y + height), area.y + area.height);
+  return { x: cx, bottom: cb };
+}
+
 function createBuddy() {
   const area = screen.getPrimaryDisplay().workArea;
-  const pos = store.get('buddyPos') || {
-    x: area.x + area.width - BUDDY_SIZE.width - 24,
-    y: area.y + area.height - BUDDY_SIZE.height - 24,
-  };
+  const saved = store.get('buddyPos');
+  const start = saved && Number.isFinite(saved.bottom)
+    ? clampToScreen(saved.x, saved.bottom, BUDDY_MIN_HEIGHT)
+    : { x: area.x + area.width - BUDDY_WIDTH - 24, bottom: area.y + area.height - 24 };
   buddy = new BrowserWindow({
-    ...BUDDY_SIZE, ...pos,
+    width: BUDDY_WIDTH, height: BUDDY_MIN_HEIGHT, x: start.x, y: start.bottom - BUDDY_MIN_HEIGHT,
     frame: false,
     // Virtual test screens cannot draw see-through windows.
-    transparent: !process.env.NIBBLE_OPAQUE, backgroundColor: process.env.NIBBLE_OPAQUE ? '#dfe7ec' : undefined, resizable: false, hasShadow: false,
+    transparent: !process.env.NIBBLE_OPAQUE, backgroundColor: process.env.NIBBLE_OPAQUE ? '#5b6470' : undefined,
+    resizable: false, hasShadow: false,
     alwaysOnTop: true, skipTaskbar: true, fullscreenable: false,
     webPreferences,
   });
   buddy.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
   buddy.loadFile(rendererPath('buddy.html'));
   buddy.on('moved', () => {
-    const [x, y] = buddy.getPosition();
-    store.set('buddyPos', { x, y });
+    const b = buddy.getBounds();
+    store.set('buddyPos', { x: b.x, bottom: b.y + b.height });
   });
 }
+
+ipcMain.on('buddy:size', (_e, wanted) => {
+  if (!buddy || buddy.isDestroyed()) return;
+  const height = Math.round(Math.min(BUDDY_MAX_HEIGHT, Math.max(BUDDY_MIN_HEIGHT, Number(wanted) || 0)));
+  const b = buddy.getBounds();
+  if (b.height === height) return;
+  const pos = clampToScreen(b.x, b.y + b.height, height);
+  buddy.setBounds({ x: pos.x, y: pos.bottom - height, width: BUDDY_WIDTH, height });
+});
 
 function togglePanel() {
   if (panel && !panel.isDestroyed()) {
@@ -54,13 +76,14 @@ function togglePanel() {
   }
   const [bx, by] = buddy.getPosition();
   const area = screen.getDisplayNearestPoint({ x: bx, y: by }).workArea;
-  const width = 380, height = 520;
+  const width = 400, height = 640;
   panel = new BrowserWindow({
     width, height,
     x: Math.max(area.x, Math.min(bx - width + 40, area.x + area.width - width)),
     y: Math.max(area.y, by - height + 40),
     title: 'Nibble', resizable: false, minimizable: false, maximizable: false,
     autoHideMenuBar: true, show: false, webPreferences,
+    backgroundColor: nativeTheme.shouldUseDarkColors ? '#0e1116' : '#f7f4ee',
   });
   panel.loadFile(rendererPath('panel.html'));
   panel.once('ready-to-show', () => panel.show());

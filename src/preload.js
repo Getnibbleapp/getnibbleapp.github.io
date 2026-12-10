@@ -7,6 +7,7 @@ contextBridge.exposeInMainWorld('nibble', {
   act: (action, files) => ipcRenderer.invoke('buddy:act', { action, files }),
   click: () => ipcRenderer.send('buddy:click'),
   move: (dx, dy) => ipcRenderer.send('buddy:move', { dx, dy }),
+  size: (height) => ipcRenderer.send('buddy:size', height),
   showInFolder: (file) => ipcRenderer.send('show-in-folder', file),
   onSay: (fn) => ipcRenderer.on('buddy:say', (_e, text) => fn(text)),
   getState: () => ipcRenderer.invoke('panel:get-state'),

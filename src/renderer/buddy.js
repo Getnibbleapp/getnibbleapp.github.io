@@ -1,19 +1,25 @@
-// The desktop buddy: drag it around, click it to open the panel,
-// drop files on it to fix them.
-const buddyEl = document.getElementById('buddy');
-const bubble = document.getElementById('bubble');
-const bubbleText = document.getElementById('bubble-text');
-const chips = document.getElementById('chips');
+// The desktop disc: drag it around, click it to open the panel,
+// drop images on it to convert or compress them.
+const orb = document.getElementById('orb');
+const card = document.getElementById('card');
+const $ = (id) => document.getElementById(id);
 
 const SLEEP_AFTER_MS = 3 * 60 * 1000;
 let hideTimer, sleepTimer, busy = false;
 
+const ACTIONS = [
+  { id: 'jpg', label: 'Convert to JPG', hint: 'Best for sharing and email', tag: 'JPG' },
+  { id: 'png', label: 'Convert to PNG', hint: 'Lossless, keeps transparency', tag: 'PNG' },
+  { id: 'webp', label: 'Convert to WebP', hint: 'Smallest for websites', tag: 'WEBP' },
+  { id: 'shrink', label: 'Reduce file size', hint: 'High quality, up to 2560 px', tag: 'SMALLER' },
+];
+
 function setState(state) {
-  buddyEl.className = `buddy ${state}`;
+  orb.className = `orb ${state}`;
 }
 
 function wake() {
-  if (buddyEl.classList.contains('sleepy')) setState('idle');
+  if (orb.classList.contains('sleepy')) setState('idle');
   clearTimeout(sleepTimer);
   sleepTimer = setTimeout(() => { if (!busy) setState('sleepy'); }, SLEEP_AFTER_MS);
 }
@@ -23,32 +29,63 @@ function formatSize(bytes) {
   return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 }
 
-// Show a message. `buttons` is a list of { label, onClick, ghost }.
-function say(text, buttons = [], ms = 4500) {
+// Show the card. actions: [{ label, hint, tag, onClick, kind }]; ms = auto-hide delay (0 = stay).
+function show({ eyebrow = 'Nibble', title = '', body = '', actions = [], foot = false, ms = 4500 }) {
   clearTimeout(hideTimer);
-  bubbleText.textContent = text;
-  chips.replaceChildren(...buttons.map((b) => {
+  $('card-eyebrow').textContent = eyebrow;
+  $('card-title').textContent = title;
+  $('card-body').textContent = body;
+  $('card-foot').hidden = !foot;
+  $('actions').replaceChildren(...actions.map((a) => {
     const btn = document.createElement('button');
-    btn.className = `chip${b.ghost ? ' ghost' : ''}`;
-    btn.textContent = b.label;
-    btn.addEventListener('click', (e) => { e.stopPropagation(); b.onClick(); });
+    btn.className = `action${a.kind ? ` ${a.kind}` : ''}`;
+    const text = document.createElement('span');
+    const label = document.createElement('span');
+    label.className = 'label';
+    label.textContent = a.label;
+    text.append(label);
+    if (a.hint) {
+      const hint = document.createElement('span');
+      hint.className = 'hint';
+      hint.textContent = a.hint;
+      text.append(hint);
+    }
+    btn.append(text);
+    if (a.tag) {
+      const tag = document.createElement('span');
+      tag.className = 'tag';
+      tag.textContent = a.tag;
+      btn.append(tag);
+    }
+    btn.addEventListener('click', (e) => { e.stopPropagation(); a.onClick(); });
     return btn;
   }));
-  bubble.hidden = false;
-  if (!buttons.length && ms) hideTimer = setTimeout(() => { bubble.hidden = true; }, ms);
+  card.hidden = false;
+  fit();
+  if (!actions.length && ms) hideTimer = setTimeout(hide, ms);
 }
 
-function hush() { bubble.hidden = true; chips.replaceChildren(); }
+function hide() { card.hidden = true; fit(); }
 
-window.nibble.onSay((text) => { wake(); say(text); });
+// Ask the main process to size the window to exactly the disc plus the card.
+const ORB_BLOCK = 120 + 6 + 10;
+function fit() {
+  const cardH = card.hidden ? 0 : Math.ceil(card.getBoundingClientRect().height) + 4;
+  window.nibble.size(ORB_BLOCK + cardH);
+}
+new ResizeObserver(fit).observe(card);
+$('card-close').addEventListener('click', () => { hide(); if (!busy) setState('idle'); });
+
+// Short notices from the main process (reminders, "Copied").
+window.nibble.onSay((text) => { wake(); show({ title: text }); });
 
 // ---------- Drag to move, click to open ----------
 let drag = null;
-buddyEl.addEventListener('pointerdown', (e) => {
+orb.addEventListener('pointerdown', (e) => {
   drag = { x: e.screenX, y: e.screenY, moved: 0 };
-  buddyEl.setPointerCapture(e.pointerId);
+  orb.setPointerCapture(e.pointerId);
 });
-buddyEl.addEventListener('pointermove', (e) => {
+orb.addEventListener('pointermove', (e) => {
   if (!drag) return;
   const dx = e.screenX - drag.x, dy = e.screenY - drag.y;
   if (!dx && !dy) return;
@@ -56,12 +93,15 @@ buddyEl.addEventListener('pointermove', (e) => {
   drag.x = e.screenX; drag.y = e.screenY;
   window.nibble.move(dx, dy);
 });
-buddyEl.addEventListener('pointerup', () => {
+orb.addEventListener('pointerup', () => {
   if (drag && drag.moved < 5) { wake(); window.nibble.click(); }
   drag = null;
 });
+orb.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); window.nibble.click(); }
+});
 
-// ---------- Drop files to fix them ----------
+// ---------- Drop images to process them ----------
 let dragDepth = 0;
 document.addEventListener('dragenter', (e) => {
   e.preventDefault();
@@ -69,39 +109,46 @@ document.addEventListener('dragenter', (e) => {
   dragDepth++;
   wake();
   setState('hungry');
-  say('Ooh, food! Drop it on me.', [], 0);
+  show({ title: 'Release to add', body: 'Images are processed on this device.', ms: 0 });
 });
 document.addEventListener('dragover', (e) => e.preventDefault());
 document.addEventListener('dragleave', () => {
   dragDepth = Math.max(0, dragDepth - 1);
-  if (!dragDepth && !busy) { setState('idle'); hush(); }
+  if (!dragDepth && !busy) { setState('idle'); hide(); }
 });
 document.addEventListener('drop', async (e) => {
   e.preventDefault();
   dragDepth = 0;
   if (busy) return;
   const paths = [...e.dataTransfer.files].map((f) => window.nibble.pathFor(f)).filter(Boolean);
-  const info = await window.nibble.drop(paths);
+  offer(await window.nibble.drop(paths));
+});
+
+function offer(info) {
   if (!info.files.length) {
     setState('idle');
-    return say(info.skipped ? "I can only eat pictures for now. PDFs are coming in Pro!" : 'Nothing to eat there.');
+    return show({
+      title: info.skipped ? 'Images only, for now' : 'Nothing to process',
+      body: info.skipped ? 'PDF tools arrive with Nibble Pro.' : '',
+    });
   }
   setState('hungry');
-  const what = info.files.length === 1 ? 'this picture' : `${info.files.length} pictures`;
-  const note = info.limited ? ` (Free fixes 1 at a time; Pro eats all ${info.total}.)` : '';
-  say(`What should I do with ${what}?${note}`, [
-    { label: 'Make JPG', onClick: () => run('jpg', info.files) },
-    { label: 'Make PNG', onClick: () => run('png', info.files) },
-    { label: 'Make WebP', onClick: () => run('webp', info.files) },
-    { label: 'Shrink it', onClick: () => run('shrink', info.files) },
-    { label: 'Never mind', ghost: true, onClick: () => { setState('idle'); hush(); } },
-  ]);
-});
+  const title = info.files.length === 1 ? 'One image ready' : `${info.files.length} images ready`;
+  const body = info.limited ? `The free version handles one image at a time. Pro processes all ${info.total}.` : '';
+  show({
+    eyebrow: 'Choose an action',
+    title,
+    body,
+    foot: true,
+    ms: 0,
+    actions: ACTIONS.map((a) => ({ ...a, onClick: () => run(a.id, info.files) })),
+  });
+}
 
 async function run(action, files) {
   busy = true;
   setState('eating');
-  say('Nom nom nom...', [], 0);
+  show({ eyebrow: 'Working', title: 'Processing on this device…', foot: true, ms: 0 });
   const started = Date.now();
   const results = await window.nibble.act(action, files);
   await new Promise((r) => setTimeout(r, Math.max(0, 900 - (Date.now() - started))));
@@ -109,24 +156,34 @@ async function run(action, files) {
   const ok = results.filter((r) => r.ok);
   if (!ok.length) {
     setState('idle');
-    return say(`Yuck, I couldn't read that file. ${results[0]?.error || ''}`.trim(), [], 7000);
+    return show({ eyebrow: 'Could not process', title: 'This file could not be read', body: results[0]?.error || '', ms: 8000 });
   }
   setState('happy');
-  setTimeout(() => setState('idle'), 1200);
-  const first = ok[0];
-  let text = ok.length === 1 ? 'Done! Saved next to the original.' : `Done! Fixed ${ok.length} pictures.`;
+  setTimeout(() => setState('idle'), 1600);
+  let title = ok.length === 1 ? 'Saved beside the original' : `${ok.length} images saved`;
+  let body = 'Your original file is untouched.';
   if (action === 'shrink') {
     const before = ok.reduce((s, r) => s + r.before, 0);
     const after = ok.reduce((s, r) => s + r.after, 0);
-    text = after < before
-      ? `Done! ${formatSize(before)} → ${formatSize(after)}.`
-      : 'Done! It was already small, so I kept it tidy.';
+    if (after < before) {
+      title = `${formatSize(before)} → ${formatSize(after)}`;
+      body = `${Math.round((1 - after / before) * 100)}% smaller. Saved beside the original.`;
+    } else {
+      title = 'Already well optimised';
+      body = 'We kept your original; a smaller version would lose quality.';
+    }
   }
-  say(text, [
-    { label: 'Show me', onClick: () => { window.nibble.showInFolder(first.out); hush(); } },
-    { label: 'Thanks!', ghost: true, onClick: hush },
-  ]);
+  show({
+    eyebrow: 'Done',
+    title,
+    body,
+    ms: 0,
+    actions: [
+      { label: 'Show in folder', kind: 'primary', onClick: () => { window.nibble.showInFolder(ok[0].out); hide(); } },
+      { label: 'Dismiss', kind: 'subtle', onClick: hide },
+    ],
+  });
 }
 
 wake();
-setTimeout(() => say("Hi, I'm Nibble! Drop a picture on me."), 600);
+setTimeout(() => show({ eyebrow: 'Welcome', title: 'Drop images here', body: 'Convert or compress them privately, right on this computer.' }), 600);
