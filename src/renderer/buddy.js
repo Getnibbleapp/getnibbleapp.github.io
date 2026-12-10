@@ -11,7 +11,7 @@ const ACTIONS = [
   { id: 'jpg', label: 'Convert to JPG', hint: 'Best for sharing and email', tag: 'JPG' },
   { id: 'png', label: 'Convert to PNG', hint: 'Lossless, keeps transparency', tag: 'PNG' },
   { id: 'webp', label: 'Convert to WebP', hint: 'Smallest for websites', tag: 'WEBP' },
-  { id: 'shrink', label: 'Reduce file size', hint: 'High quality, up to 2560 px', tag: 'SMALLER' },
+  { id: 'shrink', label: 'Reduce file size', hint: 'High quality, smaller file', tag: 'SMALLER' },
 ];
 
 function setState(state) {
@@ -53,7 +53,7 @@ function show({ eyebrow = 'Nibble', title = '', body = '', actions = [], foot = 
     btn.append(text);
     if (a.tag) {
       const tag = document.createElement('span');
-      tag.className = 'tag';
+      tag.className = `tag${a.tagKind ? ` ${a.tagKind}` : ''}`;
       tag.textContent = a.tag;
       btn.append(tag);
     }
@@ -109,7 +109,7 @@ document.addEventListener('dragenter', (e) => {
   dragDepth++;
   wake();
   setState('hungry');
-  show({ title: 'Release to add', body: 'Images are processed on this device.', ms: 0 });
+  show({ title: 'Release to add', body: 'Images and PDFs are processed on this device.', ms: 0 });
 });
 document.addEventListener('dragover', (e) => e.preventDefault());
 document.addEventListener('dragleave', () => {
@@ -124,25 +124,89 @@ document.addEventListener('drop', async (e) => {
   offer(await window.nibble.drop(paths));
 });
 
+const PDF_ACTIONS = {
+  topdf: { id: 'topdf', label: 'Make a PDF', hint: 'One page per image', tag: 'PDF' },
+  merge: { id: 'merge', label: 'Combine into one PDF', hint: 'In the order you dropped them', tag: 'PDF' },
+  split: { id: 'split', label: 'Split into pages', hint: 'One PDF per page, in a new folder', tag: 'PDF' },
+};
+
+function plural(n, word) { return `${n} ${word}${n === 1 ? '' : 's'}`; }
+
+function upsell() {
+  setState('idle');
+  show({
+    eyebrow: 'Nibble Pro',
+    title: 'PDF tools are part of Pro',
+    body: 'Combine, split and create PDFs, and process whole folders at once. One payment, no subscription.',
+    ms: 0,
+    actions: [
+      { label: 'See Nibble Pro', kind: 'primary', onClick: () => { hide(); window.nibble.openPanel('pro'); } },
+      { label: 'Not now', kind: 'subtle', onClick: hide },
+    ],
+  });
+}
+
+// Build the action list for what was dropped. Pro-only actions carry a PRO tag
+// for free users and open the upgrade card instead of running.
 function offer(info) {
-  if (!info.files.length) {
-    setState('idle');
+  const proAction = (a, files) => ({
+    ...a,
+    tag: info.isPro ? a.tag : 'PRO',
+    tagKind: info.isPro ? '' : 'pro',
+    onClick: () => (info.isPro ? run(a.id, files) : upsell()),
+  });
+
+  if (info.pdfs.length) {
+    setState('hungry');
+    const actions = info.pdfs.length > 1
+      ? [proAction(PDF_ACTIONS.merge, info.pdfs)]
+      : [proAction(PDF_ACTIONS.split, info.pdfs)];
+    const extra = info.images.length ? ' Drop images on their own to convert them.' : '';
     return show({
-      title: info.skipped ? 'Images only, for now' : 'Nothing to process',
-      body: info.skipped ? 'PDF tools arrive with Nibble Pro.' : '',
+      eyebrow: 'Choose an action', title: `${plural(info.pdfs.length, 'PDF')} ready`,
+      body: extra.trim(), foot: true, ms: 0, actions,
     });
   }
+
+  if (!info.images.length) {
+    setState('idle');
+    return show({
+      title: info.skipped ? 'This file type is not supported yet' : 'Nothing to process',
+      body: info.skipped ? 'Nibble works with images and PDFs.' : '',
+    });
+  }
+
   setState('hungry');
-  const title = info.files.length === 1 ? 'One image ready' : `${info.files.length} images ready`;
-  const body = info.limited ? `The free version handles one image at a time. Pro processes all ${info.total}.` : '';
+  const n = info.images.length;
+  const limited = !info.isPro && n > 1;
+  const one = limited ? info.images.slice(0, 1) : info.images;
   show({
     eyebrow: 'Choose an action',
-    title,
-    body,
+    title: n === 1 ? 'One image ready' : `${n} images ready`,
+    body: limited ? `The free version converts one image at a time. Pro processes all ${n}.` : '',
     foot: true,
     ms: 0,
-    actions: ACTIONS.map((a) => ({ ...a, onClick: () => run(a.id, info.files) })),
+    actions: [
+      ...ACTIONS.map((a) => ({ ...a, onClick: () => run(a.id, one) })),
+      proAction(PDF_ACTIONS.topdf, info.images),
+    ],
   });
+}
+
+function resultText(action, ok) {
+  const r = ok[0];
+  if (action === 'topdf') return { title: `PDF created · ${plural(r.count, 'page')}`, body: 'Saved beside your images.' };
+  if (action === 'merge') return { title: `Combined ${plural(r.count, 'PDF')}`, body: 'Saved as Combined.pdf beside the originals.' };
+  if (action === 'split') return { title: `Split into ${plural(r.count, 'page')}`, body: 'Saved in a new folder beside the original.' };
+  if (action === 'shrink') {
+    const before = ok.reduce((s, x) => s + x.before, 0);
+    const after = ok.reduce((s, x) => s + x.after, 0);
+    if (after < before) {
+      return { title: `${formatSize(before)} → ${formatSize(after)}`, body: `${Math.round((1 - after / before) * 100)}% smaller. Saved beside the original.` };
+    }
+    return { title: 'Already well optimised', body: 'We kept your original; a smaller version would lose quality.' };
+  }
+  return { title: ok.length === 1 ? 'Saved beside the original' : `${ok.length} images saved`, body: 'Your original file is untouched.' };
 }
 
 async function run(action, files) {
@@ -153,6 +217,7 @@ async function run(action, files) {
   const results = await window.nibble.act(action, files);
   await new Promise((r) => setTimeout(r, Math.max(0, 900 - (Date.now() - started))));
   busy = false;
+  if (results[0]?.pro) return upsell();
   const ok = results.filter((r) => r.ok);
   if (!ok.length) {
     setState('idle');
@@ -160,23 +225,9 @@ async function run(action, files) {
   }
   setState('happy');
   setTimeout(() => setState('idle'), 1600);
-  let title = ok.length === 1 ? 'Saved beside the original' : `${ok.length} images saved`;
-  let body = 'Your original file is untouched.';
-  if (action === 'shrink') {
-    const before = ok.reduce((s, r) => s + r.before, 0);
-    const after = ok.reduce((s, r) => s + r.after, 0);
-    if (after < before) {
-      title = `${formatSize(before)} → ${formatSize(after)}`;
-      body = `${Math.round((1 - after / before) * 100)}% smaller. Saved beside the original.`;
-    } else {
-      title = 'Already well optimised';
-      body = 'We kept your original; a smaller version would lose quality.';
-    }
-  }
   show({
     eyebrow: 'Done',
-    title,
-    body,
+    ...resultText(action, ok),
     ms: 0,
     actions: [
       { label: 'Show in folder', kind: 'primary', onClick: () => { window.nibble.showInFolder(ok[0].out); hide(); } },
@@ -186,4 +237,4 @@ async function run(action, files) {
 }
 
 wake();
-setTimeout(() => show({ eyebrow: 'Welcome', title: 'Drop images here', body: 'Convert or compress them privately, right on this computer.' }), 600);
+setTimeout(() => show({ eyebrow: 'Welcome', title: 'Drop images or PDFs here', body: 'Convert, compress and combine them privately, right on this computer.' }), 600);

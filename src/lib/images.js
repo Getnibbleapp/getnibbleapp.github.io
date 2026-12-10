@@ -74,4 +74,4 @@ async function shrink(file) {
   return { out, before: before.size, after: after.size };
 }
 
-module.exports = { isImage, convert, shrink, IMAGE_EXTS };
+module.exports = { isImage, isHeic, convert, shrink, loadInput, freeName, IMAGE_EXTS };

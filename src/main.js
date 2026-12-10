@@ -5,12 +5,13 @@ const path = require('path');
 const sharp = require('sharp');
 const { Store } = require('./lib/store');
 const images = require('./lib/images');
+const pdfs = require('./lib/pdfs');
 
 const FREE_CLIPBOARD_LIMIT = 20;
 const PRO_CLIPBOARD_LIMIT = 500;
 const BUDDY_WIDTH = 270;
 const BUDDY_MIN_HEIGHT = 136;
-const BUDDY_MAX_HEIGHT = 520;
+const BUDDY_MAX_HEIGHT = 640;
 
 let store, buddy, panel, tray;
 
@@ -69,6 +70,17 @@ ipcMain.on('buddy:size', (_e, wanted) => {
   buddy.setBounds({ x: pos.x, y: pos.bottom - height, width: BUDDY_WIDTH, height });
 });
 
+function openPanel(tab) {
+  if (panel && !panel.isDestroyed()) {
+    panel.show();
+    panel.focus();
+    if (tab) panel.webContents.send('panel:tab', tab);
+    return;
+  }
+  togglePanel();
+  if (tab) panel.webContents.once('did-finish-load', () => panel.webContents.send('panel:tab', tab));
+}
+
 function togglePanel() {
   if (panel && !panel.isDestroyed()) {
     if (panel.isVisible()) return panel.hide();
@@ -115,40 +127,60 @@ function recordFix(bytesSaved = 0) {
 }
 
 // ---------- File tools ----------
+// Free: convert or shrink one image at a time. Pro: whole batches, plus PDFs.
+const PRO_ACTIONS = new Set(['topdf', 'merge', 'split']);
+
 ipcMain.handle('buddy:drop', (_e, paths) => {
   const imgs = paths.filter(images.isImage);
-  const limited = !store.get('isPro') && imgs.length > 1;
+  const docs = paths.filter(pdfs.isPdf);
   return {
-    files: limited ? imgs.slice(0, 1) : imgs,
-    total: imgs.length,
-    skipped: paths.length - imgs.length,
-    limited,
+    images: imgs,
+    pdfs: docs,
+    skipped: paths.length - imgs.length - docs.length,
+    isPro: store.get('isPro'),
   };
 });
 
-ipcMain.handle('buddy:act', async (_e, { action, files }) => {
-  const allowed = store.get('isPro') ? files : files.slice(0, 1);
+async function runAction(action, files) {
+  if (action === 'topdf') return [{ ok: true, out: await pdfs.imagesToPdf(files), count: files.length }];
+  if (action === 'merge') return [{ ok: true, out: await pdfs.merge(files), count: files.length }];
+  if (action === 'split') {
+    const r = await pdfs.split(files[0]);
+    return [{ ok: true, out: r.pages[0], count: r.pages.length, folder: r.folder }];
+  }
   const results = [];
-  for (const file of allowed) {
+  for (const file of files) {
     try {
       if (action === 'shrink') {
         const r = await images.shrink(file);
         if (!r.unchanged) recordFix(r.before - r.after);
         results.push({ ok: true, out: r.out, before: r.before, after: r.after, unchanged: !!r.unchanged });
       } else {
-        const out = await images.convert(file, action);
+        results.push({ ok: true, out: await images.convert(file, action) });
         recordFix();
-        results.push({ ok: true, out });
       }
     } catch (err) {
       results.push({ ok: false, file, error: String(err.message || err) });
     }
   }
   return results;
+}
+
+ipcMain.handle('buddy:act', async (_e, { action, files }) => {
+  const isPro = store.get('isPro');
+  if (PRO_ACTIONS.has(action) && !isPro) return [{ ok: false, pro: true, error: 'This is a Pro feature.' }];
+  try {
+    const results = await runAction(action, isPro ? files : files.slice(0, 1));
+    if (PRO_ACTIONS.has(action)) recordFix();
+    return results;
+  } catch (err) {
+    return [{ ok: false, error: String(err.message || err) }];
+  }
 });
 
 ipcMain.on('show-in-folder', (_e, file) => shell.showItemInFolder(file));
 ipcMain.on('buddy:click', () => togglePanel());
+ipcMain.on('panel:open', (_e, tab) => openPanel(tab));
 ipcMain.on('buddy:move', (_e, { dx, dy }) => {
   const [x, y] = buddy.getPosition();
   buddy.setPosition(Math.round(x + dx), Math.round(y + dy));

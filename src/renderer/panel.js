@@ -29,6 +29,11 @@ document.querySelectorAll('.tabs button').forEach((btn) => {
   });
 });
 
+function selectTab(name) {
+  document.querySelector(`.tabs button[data-tab="${name}"]`)?.click();
+}
+window.nibble.onTab(selectTab);
+
 // Reminder interval menus
 document.querySelectorAll('select[data-key]').forEach((sel) => {
   sel.replaceChildren(...INTERVALS.map((m) => new Option(`Every ${intervalLabel(m)}`, m)));

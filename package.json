@@ -23,12 +23,13 @@
   },
   "dependencies": {
     "heic-convert": "^2.1.0",
+    "pdf-lib": "^1.17.1",
     "sharp": "^0.35.6"
   },
   "build": {
     "appId": "app.nibble.desktop",
     "productName": "Nibble",
-    "copyright": "Copyright \u00a9 2026 Nibble",
+    "copyright": "Copyright © 2026 Nibble",
     "directories": {
       "output": "dist",
       "buildResources": "build"
