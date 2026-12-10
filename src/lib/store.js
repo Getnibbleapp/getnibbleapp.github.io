@@ -4,6 +4,7 @@ const path = require('path');
 
 const DEFAULTS = {
   isPro: false,
+  license: null,
   buddyPos: null,
   clipboard: [],
   reminders: { breakOn: true, breakMins: 50, waterOn: true, waterMins: 90 },

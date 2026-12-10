@@ -5,10 +5,35 @@
   const os = /Windows/.test(ua) ? 'Windows' : /Mac/.test(ua) ? 'Mac' : /Linux|X11/.test(ua) ? 'Linux' : null;
   document.querySelectorAll('[data-os-download]').forEach((a) => {
     if (os) a.textContent = `Download for ${os}`;
-    const other = a.nextElementSibling;
-    if (other && os) other.textContent = os === 'Mac' ? 'Windows and Linux' : os === 'Windows' ? 'Mac and Linux' : 'Mac and Windows';
   });
-  document.querySelectorAll('[data-buy][aria-disabled="true"]').forEach((a) => a.addEventListener('click', (e) => e.preventDefault()));
+  // ---------- Pro checkout (Polar) ----------
+  // Paste the Polar checkout link here once the product exists; it opens as an overlay.
+  const CHECKOUT_URL = '';
+  const buy = document.querySelectorAll('[data-buy]');
+  if (CHECKOUT_URL) {
+    buy.forEach((a) => {
+      a.href = CHECKOUT_URL;
+      a.removeAttribute('aria-disabled');
+      a.textContent = 'Buy Pro, $9.99';
+      a.setAttribute('data-polar-checkout', '');
+      a.setAttribute('data-polar-checkout-theme', 'dark');
+    });
+    const sc = document.createElement('script');
+    sc.src = 'https://cdn.jsdelivr.net/npm/@polar-sh/checkout@0.6.0/dist/embed.global.js';
+    sc.defer = true;
+    sc.dataset.autoInit = '';
+    document.head.append(sc);
+  } else {
+    buy.forEach((a) => a.addEventListener('click', (e) => e.preventDefault()));
+  }
+
+  // ---------- before and after ----------
+  document.querySelectorAll('[data-compare]').forEach((fig) => {
+    const range = fig.querySelector('input');
+    const set = () => fig.style.setProperty('--pos', `${range.value}%`);
+    range.addEventListener('input', set);
+    set();
+  });
 
   // ---------- tabs ----------
   document.querySelectorAll('[data-switch]').forEach((sw) => {

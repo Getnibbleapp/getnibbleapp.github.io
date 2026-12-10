@@ -61,7 +61,7 @@
       <p class="hero__price"><span class="num">Free</span>, or Pro for <span class="num">$9.99</span> once.</p>
       <div class="hero__actions">
         <a class="btn" href="https://github.com/jiewei190-arch/nibble/releases/latest" data-os-download>Download for Mac</a>
-        <a class="link" href="#download">Windows and Linux</a>
+        <a class="link" href="#pricing">Get Pro</a>
       </div>
     </div>
 
@@ -111,6 +111,11 @@
           <p class="plan__note">14-day refund.</p>
         </article>
       </div>
+      <ol class="unlock">
+        <li>Pay by card</li>
+        <li>Your key arrives by email</li>
+        <li>Paste it in Nibble</li>
+      </ol>
     </div>
   </section>
 
@@ -119,13 +124,26 @@
       <h2 id="jobs-title" class="section-title">Drop it. Pick the job.</h2>
       <div class="switch" data-switch>
         <div class="tabs" role="tablist" aria-label="What Nibble does">
-          <button role="tab" id="t-convert" aria-controls="p-convert" aria-selected="true">Convert and shrink</button>
-          <button role="tab" id="t-cutout" aria-controls="p-cutout" aria-selected="false" tabindex="-1">Remove background</button>
+          <button role="tab" id="t-cutout" aria-controls="p-cutout" aria-selected="true">Remove background</button>
+          <button role="tab" id="t-convert" aria-controls="p-convert" aria-selected="false" tabindex="-1">Convert and shrink</button>
           <button role="tab" id="t-text" aria-controls="p-text" aria-selected="false" tabindex="-1">Copy text</button>
           <button role="tab" id="t-pdf" aria-controls="p-pdf" aria-selected="false" tabindex="-1">PDFs</button>
         </div>
 
-        <section class="panel" role="tabpanel" id="p-convert" aria-labelledby="t-convert">
+        <section class="panel" role="tabpanel" id="p-cutout" aria-labelledby="t-cutout">
+          <div class="panel__text">
+            <h3>Background gone in a second</h3>
+            <p>A transparent PNG, next to the original. Drag to compare. Pro.</p>
+          </div>
+          <figure class="compare" data-compare style="--pos: 50%">
+            <img class="compare__before" src="img/pug.webp" width="960" height="720" alt="A pug wrapped in a plaid blanket on a forest path" loading="lazy">
+            <div class="compare__after checker"><img src="img/pug-cutout.webp" width="960" height="720" alt="The same pug cut out on a transparent background" loading="lazy"></div>
+            <span class="compare__line" aria-hidden="true"></span>
+            <input class="compare__range" type="range" min="0" max="100" value="50" aria-label="Compare the photo before and after">
+          </figure>
+        </section>
+
+        <section class="panel" role="tabpanel" id="p-convert" aria-labelledby="t-convert" hidden>
           <div class="panel__text">
             <h3>JPG, PNG, WebP, smaller</h3>
             <p>iPhone photos too. 701 KB in, 199 KB out.</p>
@@ -136,22 +154,6 @@
           </div>
         </section>
 
-        <section class="panel" role="tabpanel" id="p-cutout" aria-labelledby="t-cutout" hidden>
-          <div class="panel__text">
-            <h3>Background gone in a second</h3>
-            <p>A transparent PNG, next to the original. Pro.</p>
-          </div>
-          <div class="panel__pair">
-            <figure>
-              <img src="img/pug.webp" width="960" height="720" alt="A pug wrapped in a plaid blanket on a grey floor" loading="lazy">
-              <figcaption>Dropped</figcaption>
-            </figure>
-            <figure class="checker">
-              <img src="img/pug-cutout.webp" width="960" height="720" alt="The same pug and blanket cut out on a transparent background" loading="lazy">
-              <figcaption>Back from Nibble</figcaption>
-            </figure>
-          </div>
-        </section>
 
         <section class="panel" role="tabpanel" id="p-text" aria-labelledby="t-text" hidden>
           <div class="panel__text">

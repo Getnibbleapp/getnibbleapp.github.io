@@ -139,7 +139,7 @@ function upsell() {
   show({
     eyebrow: 'Nibble Pro',
     title: 'This is a Pro feature',
-    body: 'Background removal, PDF tools, text from screenshots and whole folders at once. One payment, no subscription.',
+    body: 'Background removal, PDF tools, text from screenshots and whole batches at once. One payment, no subscription.',
     ms: 0,
     actions: [
       { label: 'See Nibble Pro', kind: 'primary', onClick: () => { hide(); window.nibble.openPanel('pro'); } },

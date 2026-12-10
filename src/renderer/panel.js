@@ -79,6 +79,12 @@ function render(s) {
   state = s;
   $('plan').textContent = s.isPro ? 'Pro' : 'Free';
   $('plan').classList.toggle('pro', s.isPro);
+  $('pro-buy').hidden = s.isPro;
+  $('key-form').hidden = s.isPro;
+  $('pro-on').hidden = !s.isPro;
+  $('key-hint').textContent = s.licenseHint ? `Key ${s.licenseHint}` : '';
+  $('buy').disabled = !s.canBuy;
+  $('buy').textContent = s.canBuy ? 'Buy Pro, $9.99' : 'Available at launch';
   $('stat-files').textContent = s.stats.filesFixed.toLocaleString();
   $('stat-saved').textContent = formatSize(s.stats.bytesSaved);
   renderClipboard();
@@ -110,3 +116,25 @@ $('clip-clear').addEventListener('click', () => window.nibble.clearClipboard());
 
 window.nibble.onState(render);
 window.nibble.getState().then(render);
+
+// ---------- Pro: buy and activate ----------
+$('buy').addEventListener('click', () => window.nibble.buy());
+$('key-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = $('key-go');
+  const msg = $('key-msg');
+  btn.disabled = true;
+  btn.textContent = 'Checking';
+  msg.textContent = '';
+  msg.classList.remove('bad');
+  const r = await window.nibble.activate($('key').value);
+  btn.disabled = false;
+  btn.textContent = 'Activate';
+  if (!r.ok) { msg.textContent = r.error; msg.classList.add('bad'); $('key').focus(); return; }
+  $('key').value = '';
+});
+$('key-remove').addEventListener('click', async () => {
+  $('key-remove').disabled = true;
+  await window.nibble.removeLicense();
+  $('key-remove').disabled = false;
+});

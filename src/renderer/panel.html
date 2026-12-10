@@ -79,22 +79,35 @@
     </section>
 
     <section id="pro" class="tab" hidden>
-      <div class="member">
+      <div class="member" id="pro-buy">
         <p class="eyebrow">Nibble Pro</p>
-        <p class="price"><strong>$9.99</strong><s>$14.99</s></p>
+        <p class="price"><strong>$9.99</strong></p>
         <p class="tagline">One payment. Yours to keep. No subscription.</p>
         <ul class="perks">
-          <li>Process entire folders at once</li>
-          <li>PDF tools: merge, split, compress, images to PDF</li>
-          <li>Copy text from screenshots, offline</li>
+          <li>Whole batches of photos at once</li>
           <li>Remove image backgrounds, offline</li>
-          <li>Unlimited, searchable clipboard history</li>
-          <li>Bill and subscription reminders</li>
-          <li>Automatic Downloads clean-up</li>
-          <li>Use on two computers</li>
+          <li>Copy text from screenshots, offline</li>
+          <li>PDF tools: make, combine and split</li>
+          <li>Clipboard history of 500 items</li>
+          <li>Use on up to three computers</li>
         </ul>
-        <button class="cta" disabled>Available at launch</button>
-        <p class="fine">Launch pricing · 14-day refund</p>
+        <button class="cta" id="buy" disabled>Available at launch</button>
+        <p class="fine">14-day refund</p>
+      </div>
+      <form class="key-form" id="key-form">
+        <label for="key">Already bought? Enter your license key</label>
+        <div class="key-row">
+          <input id="key" name="key" autocomplete="off" spellcheck="false" placeholder="NIBBLE-XXXX-XXXX" required>
+          <button type="submit" id="key-go">Activate</button>
+        </div>
+        <p class="key-msg" id="key-msg" aria-live="polite"></p>
+      </form>
+      <div class="member is-pro" id="pro-on" hidden>
+        <p class="eyebrow">Nibble Pro</p>
+        <p class="price"><strong>Active</strong></p>
+        <p class="tagline">Thank you for supporting Nibble.</p>
+        <p class="fine" id="key-hint"></p>
+        <button class="link-btn" id="key-remove" type="button">Remove Pro from this computer</button>
       </div>
     </section>
   </main>

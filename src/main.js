@@ -8,6 +8,8 @@ const images = require('./lib/images');
 const pdfs = require('./lib/pdfs');
 const ocr = require('./lib/ocr');
 const background = require('./lib/background');
+const license = require('./lib/license');
+const config = require('./config');
 
 const FREE_CLIPBOARD_LIMIT = 20;
 const PRO_CLIPBOARD_LIMIT = 500;
@@ -119,6 +121,8 @@ function publicState() {
     reminders: store.get('reminders'),
     stats: store.get('stats'),
     platform: process.platform,
+    canBuy: Boolean(config.CHECKOUT_URL && config.POLAR_ORG_ID),
+    licenseHint: store.get('license') ? license.maskKey(store.get('license').key) : '',
   };
 }
 
@@ -247,6 +251,41 @@ ipcMain.on('reminders:set', (_e, r) => {
 
 ipcMain.handle('panel:get-state', () => publicState());
 
+// ---------- Pro license (Polar) ----------
+function setPro(lic) {
+  store.set('license', lic);
+  store.set('isPro', Boolean(lic));
+  sendState();
+}
+
+ipcMain.handle('license:activate', async (_e, key) => {
+  const r = await license.activate(key);
+  if (!r.ok) return { ok: false, error: r.error };
+  setPro(r.license);
+  if (buddy && !buddy.isDestroyed()) buddy.webContents.send('buddy:say', 'Pro is on. Thank you!');
+  return { ok: true };
+});
+
+ipcMain.handle('license:remove', async () => {
+  const lic = store.get('license');
+  if (lic) await license.deactivate(lic);
+  setPro(null);
+  return { ok: true };
+});
+
+ipcMain.on('license:buy', () => {
+  if (config.CHECKOUT_URL) shell.openExternal(config.CHECKOUT_URL);
+});
+
+// Re-check the key now and then. Offline keeps Pro; only a refused key removes it.
+async function recheckLicense() {
+  const lic = store.get('license');
+  if (!lic || !license.dueForCheck(lic)) return;
+  const v = await license.validate(lic);
+  if (v.state === 'valid') store.set('license', { ...lic, checkedAt: Date.now() });
+  if (v.state === 'invalid') setPro(null);
+}
+
 // ---------- Tray ----------
 async function createTray() {
   const fs = require('fs');
@@ -269,6 +308,8 @@ app.whenReady().then(async () => {
   if (!process.env.NIBBLE_NO_TRAY) await createTray().catch((err) => console.error('Tray unavailable:', err.message));
   if (!process.env.NIBBLE_NO_CLIP) watchClipboard();
   watchReminders();
+  recheckLicense().catch(() => {});
+  setInterval(() => recheckLicense().catch(() => {}), 6 * 3600 * 1000).unref?.();
 });
 
 app.on('second-instance', () => togglePanel());

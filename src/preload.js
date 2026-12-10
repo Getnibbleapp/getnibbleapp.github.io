@@ -17,4 +17,7 @@ contextBridge.exposeInMainWorld('nibble', {
   copy: (text) => ipcRenderer.send('clipboard:copy', text),
   clearClipboard: () => ipcRenderer.send('clipboard:clear'),
   setReminders: (r) => ipcRenderer.send('reminders:set', r),
+  activate: (key) => ipcRenderer.invoke('license:activate', key),
+  removeLicense: () => ipcRenderer.invoke('license:remove'),
+  buy: () => ipcRenderer.send('license:buy'),
 });
