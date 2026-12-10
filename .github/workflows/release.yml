@@ -1,0 +1,42 @@
+name: Draft release from a build
+
+# Puts the installers from an earlier "Build installers" run into a draft
+# release, without building again (Mac runners are often scarce).
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release tag, e.g. v0.1.0"
+        required: true
+      run_id:
+        description: "ID of the Build installers run whose files to use"
+        required: true
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+      - name: Create or update the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.version }}
+        run: |
+          mapfile -t FILES < <(find out -type f)
+          printf '%s\n' "${FILES[@]}"
+          SHA=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/${{ inputs.run_id }}" --jq .head_sha)
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" "${FILES[@]}" --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$TAG" "${FILES[@]}" --repo "$GITHUB_REPOSITORY" --target "$SHA" \
+              --draft --title "Nibble ${TAG#v}" \
+              --notes "Nibble ${TAG#v}. Not code-signed yet: see the install steps on getnibbleapp.github.io."
+          fi
